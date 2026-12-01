@@ -39,6 +39,8 @@ from pathlib import Path
 MAX_DESCRIPTION = 1024
 MAX_NAME = 64
 MAX_LINES = 500
+# Agent Skills spec: `compatibility` is 1-500 characters when present.
+MAX_COMPATIBILITY = 500
 
 # Soft thresholds, reported as warnings so a near-miss gets fixed before an
 # ordinary edit tips it over the hard limit.
@@ -55,9 +57,14 @@ NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 # The loader IGNORES unrecognized keys rather than rejecting them, so a typo'd
 # key fails silently and forever. Warn against the known set.
+# The first group is the Agent Skills specification (agentskills.io); the rest
+# are Claude Code extensions its loader also recognizes.
 KNOWN_KEYS = {
     "name",
     "description",
+    "license",
+    "compatibility",
+    "metadata",
     "allowed-tools",
     "disallowed-tools",
     "shell",
@@ -66,8 +73,6 @@ KNOWN_KEYS = {
     "disable-model-invocation",
     "user-invocable",
     "hooks",
-    "license",
-    "metadata",
     "version",
 }
 
@@ -481,6 +486,21 @@ def check_skill(path: Path, report: Report) -> int:
         report.error(
             path, f"`{key}` must be a string or a list of strings, not a {type(value).__name__}"
         )
+
+    compatibility = data.get("compatibility")
+    if compatibility is not None:
+        if not isinstance(compatibility, str):
+            report.error(
+                path,
+                f"`compatibility` must be a string, not a "
+                f"{type(compatibility).__name__}",
+            )
+        elif len(compatibility) > MAX_COMPATIBILITY:
+            report.error(
+                path,
+                f"`compatibility` is {len(compatibility)} characters, over the "
+                f"{MAX_COMPATIBILITY}-character limit in the Agent Skills spec",
+            )
 
     shell = data.get("shell")
     if shell is not None and shell not in {"bash", "powershell"}:

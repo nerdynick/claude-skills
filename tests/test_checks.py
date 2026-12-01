@@ -343,6 +343,20 @@ class TestOtherFields(RepoTestCase):
     def test_allowed_tools_as_list(self) -> None:
         self.assertNoErrors(self.report_for(self.build("allowed-tools:\n  - Read\n  - Bash\n")))
 
+    def test_compatibility_is_a_recognized_spec_field(self) -> None:
+        # agentskills.io lists `compatibility` as optional, max 500 characters.
+        report = self.report_for(self.build("compatibility: Requires git and docker\n"))
+        self.assertNoErrors(report)
+        self.assertEqual(report.warnings, [])
+
+    def test_compatibility_over_500_characters_fails(self) -> None:
+        report = self.report_for(self.build("compatibility: " + "x" * 501 + "\n"))
+        self.assertErrorMatching(report, "over the 500-character limit")
+
+    def test_license_and_metadata_are_recognized(self) -> None:
+        report = self.report_for(self.build("license: Apache-2.0\n"))
+        self.assertEqual(report.warnings, [])
+
     def test_unrecognized_key_warns(self) -> None:
         report = self.report_for(self.build("descriptionn: typo\n"))
         self.assertNoErrors(report)
