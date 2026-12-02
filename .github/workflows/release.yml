@@ -37,7 +37,7 @@ jobs:
     outputs:
       packaged: ${{ steps.package.outputs.packaged }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Build skill and plugin archives
         id: package
@@ -51,7 +51,7 @@ jobs:
           echo "packaged=$count" >> "$GITHUB_OUTPUT"
           echo "Built $count archive(s)."
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: packages
           path: dist/
@@ -68,10 +68,10 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Release exactly the archives that were validated and built above.
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: packages
           path: dist
